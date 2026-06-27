@@ -1,0 +1,6 @@
+google-genai
+pymupdf4llm
+fastapi
+pydantic
+requests
+uvicorn

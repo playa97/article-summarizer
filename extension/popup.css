@@ -1,0 +1,335 @@
+/* ===========================================================
+   Article Summarizer — extension popup
+   Light, premium UI inspired by ChatGPT / Linear / Notion / Arc
+   =========================================================== */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f8;
+  --surface-2: #fbfbfc;
+  --border: #ececef;
+  --border-strong: #e0e0e4;
+  --text: #050507;
+  --text-muted: #44444b;
+  --text-faint: #74747c;
+  --summary-text: #1a1a1e;;
+  --accent: #1a1a1e;
+  --accent-hover: #2e2e34;
+  --shadow-sm: 0 1px 2px rgba(17, 17, 22, 0.06);
+  --shadow-md: 0 4px 16px rgba(17, 17, 22, 0.08);
+  --radius: 12px;
+  --radius-sm: 9px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 420px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter",
+    Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  text-rendering: optimizeLegibility;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 560px;
+  padding: 18px 18px 14px;
+  gap: 14px;
+}
+
+/* ---------- Header ---------- */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent);
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.logo::before,
+.logo::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--bg);
+}
+
+.logo::before {
+  top: 9px;
+  width: 14px;
+}
+
+.logo::after {
+  top: 14px;
+  width: 9px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  letter-spacing: -0.005em;
+}
+
+/* ---------- Button ---------- */
+.btn {
+  appearance: none;
+  border: none;
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 550;
+  font-family: inherit;
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.18s ease, transform 0.12s ease,
+    box-shadow 0.18s ease;
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Loading ---------- */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 2px 2px;
+}
+
+.loading[hidden] {
+  display: none;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Summary area ---------- */
+.scroll-container {
+  flex: 1;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-top: 4px;
+}
+
+.scroll-container::-webkit-scrollbar {
+  width: 9px;
+}
+
+.scroll-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-container::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 2px solid var(--surface);
+  border-radius: 8px;
+}
+
+.scroll-container::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+}
+
+.summary {
+  /* extra top room so the first line is never clipped by the rounded edge */
+  padding: 28px 16px 18px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--summary-text);
+  font-weight: 450;
+  word-wrap: break-word;
+}
+
+.summary h1,
+.summary h2,
+.summary h3,
+.summary p,
+.summary li,
+.summary strong {
+  color: var(--summary-text);
+}
+
+.summary.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 13px;
+}
+
+/* Markdown-like content rendered into the summary */
+.summary h1,
+.summary h2,
+.summary h3 {
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 14px 0 6px;
+}
+
+.summary h1 {
+  font-size: 16px;
+}
+
+.summary h2 {
+  font-size: 15px;
+}
+
+.summary h3 {
+  font-size: 14px;
+}
+
+.summary h1:first-child,
+.summary h2:first-child,
+.summary h3:first-child,
+.summary p:first-child {
+  margin-top: 0;
+}
+
+.summary p {
+  margin: 0 0 10px;
+}
+
+.summary ul,
+.summary ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.summary li {
+  margin-bottom: 5px;
+}
+
+.summary a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--border-strong);
+}
+
+.summary a:hover {
+  text-decoration-color: var(--text-muted);
+}
+
+.summary strong {
+  font-weight: 650;
+}
+
+.summary code {
+  font-family: "SF Mono", ui-monospace, "Menlo", "Consolas", monospace;
+  font-size: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+.summary pre {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  overflow-x: auto;
+  margin: 0 0 10px;
+}
+
+.summary pre code {
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.summary blockquote {
+  border-left: 3px solid var(--border-strong);
+  margin: 0 0 10px;
+  padding: 2px 0 2px 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.url {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
